@@ -150,7 +150,7 @@ namespace Shared
 			}
 			else if (CurrentProjectionMode == ProjectionMode.Isometric)
 			{
-				float halfSize = _isometricSize / 2;
+				var halfSize = _isometricSize / 2;
 
 				ProjectionMatrix = Matrix.CreateOrthographicOffCenter(
 					-halfSize * _aspectRatio,
@@ -163,7 +163,7 @@ namespace Shared
 			}
 			else if (CurrentProjectionMode == ProjectionMode.Orthographic)
 			{
-				float halfSize = _orthographicSize / 2;
+				var halfSize = _orthographicSize / 2;
 
 				ProjectionMatrix = Matrix.CreateOrthographic(
 					halfSize * 2 * _aspectRatio,

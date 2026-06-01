@@ -10,18 +10,18 @@ namespace TrainGame.World
 		public class TrackNode
 		{
 			public int X, Y;
-			public List<TrackEdge> Edges = new();
+			public List<TrackEdge> Edges = [];
 		}
 
 		public class TrackEdge
 		{
 			public TrackNode From, To;
-			public List<(int x, int y)> PathTiles = new(); // The tiles this edge covers
+			public List<(int x, int y)> PathTiles = []; // The tiles this edge covers
 			public float Cost;
 		}
 
-		private Dictionary<(int, int), TrackNode> _trackNodes = new();
-		private List<TrackEdge> _trackEdges = new();
+		private Dictionary<(int, int), TrackNode> _trackNodes = [];
+		private List<TrackEdge> _trackEdges = [];
 
 		public void RebuildTrackGraph(TileMap tileMap)
 		{
@@ -65,7 +65,7 @@ namespace TrainGame.World
 				foreach (var dir in GetTrackDirections(tileMap, node.X, node.Y))
 				{
 					int nx = node.X, ny = node.Y;
-					List<(int, int)> path = new() { (nx, ny) };
+					List<(int, int)> path = [(nx, ny)];
 					while (true)
 					{
 						(nx, ny) = StepInDirection(nx, ny, dir);

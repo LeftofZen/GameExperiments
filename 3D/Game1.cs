@@ -33,7 +33,7 @@ namespace _3D
 		TreeGeneratorParameters _lastTreeGenParams;
 		TreeGeneratorParameters TreeGenParams { get; } = new();
 
-		List<TreeInstance> Trees = new();
+		List<TreeInstance> Trees = [];
 
 		// Lighting controls
 		Vector3 ambientLightColor = new(0.2f, 0.2f, 0.2f);

@@ -46,7 +46,7 @@ public class ImGuiRenderer
 		_game = game ?? throw new ArgumentNullException(nameof(game));
 		_graphicsDevice = game.GraphicsDevice;
 
-		_loadedTextures = new Dictionary<IntPtr, Texture2D>();
+		_loadedTextures = [];
 
 		_rasterizerState = new RasterizerState()
 		{
@@ -209,7 +209,7 @@ public class ImGuiRenderer
 
 		foreach (var key in _allKeys)
 		{
-			if (TryMapKeys(key, out ImGuiKey imguikey))
+			if (TryMapKeys(key, out var imguikey))
 			{
 				io.AddKeyEvent(imguikey, keyboard.IsKeyDown(key));
 			}
@@ -345,7 +345,7 @@ public class ImGuiRenderer
 
 		for (var n = 0; n < drawData.CmdListsCount; n++)
 		{
-			ImDrawListPtr cmdList = drawData.CmdLists[n];
+			var cmdList = drawData.CmdLists[n];
 
 			fixed (void* vtxDstPtr = &_vertexData[vtxOffset * DrawVertDeclaration.Size])
 			fixed (void* idxDstPtr = &_indexData[idxOffset * sizeof(ushort)])
@@ -373,11 +373,11 @@ public class ImGuiRenderer
 
 		for (var n = 0; n < drawData.CmdListsCount; n++)
 		{
-			ImDrawListPtr cmdList = drawData.CmdLists[n];
+			var cmdList = drawData.CmdLists[n];
 
 			for (var cmdi = 0; cmdi < cmdList.CmdBuffer.Size; cmdi++)
 			{
-				ImDrawCmdPtr drawCmd = cmdList.CmdBuffer[cmdi];
+				var drawCmd = cmdList.CmdBuffer[cmdi];
 
 				if (drawCmd.ElemCount == 0)
 				{

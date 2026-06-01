@@ -25,7 +25,7 @@ namespace TrainGame
 		private const int TileWidth = 64;
 		private const int TileHeight = 32;
 		private MouseState _prevMouse;
-		private List<Vehicle> _trains = new();
+		private List<Vehicle> _trains = [];
 		private int _trainCounter = 1;
 		private int _selectedTrain = -1;
 		private TerrainType _selectedGroundType = TerrainType.Dirt;

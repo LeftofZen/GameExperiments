@@ -77,7 +77,7 @@ namespace _3DTrain
 			up = Vector3.Up; // Keep vertical
 
 			// Calculate half-size
-			Vector2 halfSize = billboard.Size / 2.0f;
+			var halfSize = billboard.Size / 2.0f;
 
 			// Calculate UV coordinates
 			var u1 = billboard.SourceRectangle.X / billboard.TextureSize.X;
