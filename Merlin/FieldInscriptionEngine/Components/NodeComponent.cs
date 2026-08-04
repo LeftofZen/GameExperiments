@@ -20,7 +20,6 @@ namespace Merlin.FieldInscriptionEngine.Components
 		{
 			TargetField = field;
 			InsertedCatalyst = catalyst;
-			EfficiencyDelta = 0.005f; // Small baseline node overhead
 			MinimumRadius = 0.35f;
 		}
 
@@ -30,7 +29,6 @@ namespace Merlin.FieldInscriptionEngine.Components
 			// Energy density of catalyst multiplies total raw potential
 			spell.RawPotential += InsertedCatalyst.EnergyDensity;
 			spell.TargetFilters.Add(InsertedCatalyst.PurityModifier);
-			spell.Slippage += EfficiencyDelta;
 		}
 
 		public override void Render(SpriteBatch spriteBatch, Matrix parentTransform, float pixelScale)

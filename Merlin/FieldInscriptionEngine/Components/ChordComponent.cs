@@ -18,7 +18,6 @@ namespace Merlin.FieldInscriptionEngine.Components
 		public ChordComponent(Vector2 start, Vector2 end)
 		{
 			End = end;
-			EfficiencyDelta = 0.01f;
 			MinimumRadius = end.Length();
 		}
 
@@ -48,11 +47,11 @@ namespace Merlin.FieldInscriptionEngine.Components
 				direction.Normalize();
 				spell.DirectionalVectors.Add(direction);
 			}
-			spell.Slippage += EfficiencyDelta;
 
-			foreach (var child in Children)
+			var endTransform = CreateEndTransform() * chordTransform;
+			for (var i = 0; i < Children.Count; i++)
 			{
-				child.ApplyModifier(spell, CreateEndTransform() * chordTransform);
+				Children[i].ApplyModifier(spell, CreateChildSlotTransform(i) * endTransform);
 			}
 		}
 
@@ -66,9 +65,10 @@ namespace Merlin.FieldInscriptionEngine.Components
 			// Signature: DrawLine(start, end, color, thickness)
 			spriteBatch.DrawLine(worldStart, worldEnd, Color.LightSteelBlue * 0.7f, 1.5f);
 
-			foreach (var child in Children)
+			var endTransform = CreateEndTransform() * chordTransform;
+			for (var i = 0; i < Children.Count; i++)
 			{
-				child.Render(spriteBatch, CreateEndTransform() * chordTransform, pixelScale);
+				Children[i].Render(spriteBatch, CreateChildSlotTransform(i) * endTransform, pixelScale);
 			}
 		}
 

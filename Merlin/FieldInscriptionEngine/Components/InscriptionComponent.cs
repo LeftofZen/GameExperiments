@@ -11,9 +11,7 @@ namespace Merlin.FieldInscriptionEngine.Components
 		protected readonly List<InscriptionComponent> Children = [];
 
 		public string Name { get; set; }
-		public float EfficiencyDelta { get; protected set; } // Affects overall "Slippage"
 		public InscriptionComponent Parent { get; private set; }
-		public Vector2 LocalPosition { get; internal set; }
 		public float LocalRotation { get; set; }
 		public virtual float MinimumRadius { get; protected set; }
 		public bool HasChildren => Children.Count > 0;
@@ -27,6 +25,14 @@ namespace Merlin.FieldInscriptionEngine.Components
 		public virtual void AddComponent(InscriptionComponent component)
 			=> throw new InvalidOperationException($"{GetType().Name} cannot contain child inscription components.");
 
+		public float GetChildSlotRotation(InscriptionComponent child)
+		{
+			var index = Children.IndexOf(child);
+			return index < 0 || Children.Count == 0
+				? 0.0f
+				: GetChildSlotRotation(index);
+		}
+
 		protected void AddChild(InscriptionComponent component)
 		{
 			if (component == this)
@@ -36,12 +42,23 @@ namespace Merlin.FieldInscriptionEngine.Components
 
 			component.Parent?.RemoveChild(component);
 			component.Parent = this;
-			component.LocalPosition = Vector2.Zero;
 			Children.Add(component);
 		}
 
-		protected virtual void RemoveChild(InscriptionComponent component)
-			=> Children.Remove(component);
+		public void RemoveFromParent()
+			=> Parent?.RemoveChild(this);
+
+		public virtual void RemoveChild(InscriptionComponent component)
+		{
+			Children.Remove(component);
+			component.Parent = null;
+		}
+
+		protected Matrix CreateChildSlotTransform(int index)
+			=> Matrix.CreateRotationZ(GetChildSlotRotation(index));
+
+		private float GetChildSlotRotation(int index)
+			=> MathHelper.TwoPi * index / Children.Count;
 
 		public void ApplyModifier(SpellManifestation spell)
 			=> ApplyModifier(spell, Matrix.Identity);
@@ -59,7 +76,6 @@ namespace Merlin.FieldInscriptionEngine.Components
 		public abstract void Render(SpriteBatch spriteBatch, Matrix parentTransform, float pixelScale);
 
 		protected Matrix CreateLocalTransform()
-			=> Matrix.CreateRotationZ(LocalRotation)
-				* Matrix.CreateTranslation(LocalPosition.X, LocalPosition.Y, 0.0f);
+			=> Matrix.CreateRotationZ(LocalRotation);
 	}
 }

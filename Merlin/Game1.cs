@@ -8,6 +8,7 @@ using Microsoft.Xna.Framework.Input;
 using Shared;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Merlin
 {
@@ -43,7 +44,7 @@ namespace Merlin
 
 			_screenCenter = new Vector2(GraphicsDevice.Viewport.Width / 2f, GraphicsDevice.Viewport.Height / 2f);
 
-			// EXAMPLE: Constructing the "Chilled Blast" Engine procedurally
+			// EXAMPLE: Constructing the "Chilled Blast" engine procedurally
 			var blueprint = new InscriptionBlueprint();
 
 			// 1. Establish scope (Outer Ring)
@@ -165,17 +166,29 @@ namespace Merlin
 
 		protected override void DrawImGui(GameTime gameTime)
 		{
-			if (ImGui.Begin("Active Spells"))
+			if (ImGui.Begin("Inscription Blueprint"))
 			{
-				foreach (var spell in _activeSpells)
+				ImGui.Text("Root Components:");
+				ImGui.Separator();
+
+				// Per-type root-level add buttons
+				DrawAddComponentRow(null, isRoot: true);
+
+				ImGui.SameLine();
+				if (ImGui.Button("Clear Blueprint"))
 				{
-					ImGui.Text($"Spell at {spell.OriginWorldPosition} - AoE: {spell.AreaOfEffect:F1}, Duration: {spell.Duration:F1}s, Slippage: {spell.Slippage:P1}");
+					// Snapshot the list to avoid modifying during enumeration
+					foreach (var comp in _activeBlueprint.GetRootComponents().ToList())
+					{
+						_activeBlueprint.RemoveComponent(comp);
+					}
 				}
 
 				ImGui.Separator();
 
 				var count = 0;
-				foreach (var component in _activeBlueprint.GetRootComponents())
+				// Snapshot to avoid collection modification during removal
+				foreach (var component in _activeBlueprint.GetRootComponents().ToList())
 				{
 					DrawComponentControls(component, 0, ref count);
 				}
@@ -184,16 +197,74 @@ namespace Merlin
 			}
 		}
 
-		private static void DrawComponentControls(InscriptionComponent component, int depth, ref int count)
+		private void AddNewComponent(InscriptionComponent parent, InscriptionComponent newComponent)
+		{
+			if (parent != null)
+			{
+				parent.AddComponent(newComponent);
+			}
+			else
+			{
+				_activeBlueprint.AddComponent(newComponent);
+			}
+		}
+
+		private void DrawAddComponentRow(InscriptionComponent parent, bool isRoot)
+		{
+			var label = isRoot ? "Root" : "Child";
+			ImGui.Text($"Add {label}:");
+			ImGui.SameLine();
+
+			if (ImGui.SmallButton("Ring##" + label))
+			{
+				AddNewComponent(parent, new RingComponent(radius: 2.0f, isOuter: isRoot, qualityOffset: 0.0f) { Name = "New Ring" });
+			}
+
+			ImGui.SameLine();
+			if (ImGui.SmallButton("Node##" + label))
+			{
+				AddNewComponent(parent, new NodeComponent(AxiomaticField.Kinetic, new Catalyst { Name = "Generic Catalyst", EnergyDensity = 25.0f, PurityModifier = "Neutral" }) { Name = "New Node" });
+			}
+
+			ImGui.SameLine();
+			if (ImGui.SmallButton("Chord##" + label))
+			{
+				AddNewComponent(parent, new ChordComponent(new Vector2(0.0f, -2.0f)) { Name = "New Chord" });
+			}
+
+			ImGui.SameLine();
+			if (ImGui.SmallButton("Shape##" + label))
+			{
+				AddNewComponent(parent, new ShapeComponent(radius: 1.0f, sides: 4) { Name = "New Shape" });
+			}
+		}
+
+		private void DrawComponentControls(InscriptionComponent component, int depth, ref int count)
 		{
 			ImGui.PushID(count++);
 			ImGui.Indent(depth * 18.0f);
 			var sizeMode = component.HasChildren ? "Derived" : "Manual";
-			ImGui.Text($"Component: {component.Name}, Type: {component.GetType().Name}, Size: {sizeMode}, Required Radius: {component.GetRequiredRadius():F2}, Efficiency Delta: {component.EfficiencyDelta:P1}");
+			ImGui.Text($"{component.GetType().Name}: {component.Name}, Size: {sizeMode}, Radius: {component.GetRequiredRadius():F2}");
+
+			// Local rotation slider
 			var localRotation = component.LocalRotation;
-			if (ImGui.SliderAngle("Local Rotation", ref localRotation, -180, 180))
+			if (ImGui.SliderAngle("Rot", ref localRotation, -180, 180))
 			{
 				component.LocalRotation = localRotation;
+			}
+
+			// Remove button (appears first as inline with the header)
+			ImGui.SameLine();
+			if (ImGui.SmallButton("Remove##" + count))
+			{
+				if (component.Parent != null)
+				{
+					component.RemoveFromParent();
+				}
+				else
+				{
+					_activeBlueprint.RemoveComponent(component);
+				}
 			}
 
 			// Optionally display more detailed info about each component type
@@ -202,7 +273,7 @@ namespace Merlin
 				case RingComponent ring:
 					if (ring.HasChildren)
 					{
-						ImGui.Text($" - Derived Radius: {ring.EffectiveRadius:F2}");
+						ImGui.Text($"Derived Radius: {ring.EffectiveRadius:F2}");
 					}
 					else
 					{
@@ -224,12 +295,12 @@ namespace Merlin
 					node.TargetField = Enum.TryParse<AxiomaticField>(items[currItem], out var result)
 						? result
 						: node.TargetField;
-					ImGui.Text($" - Node Type: {node.TargetField}, Catalyst: {node.InsertedCatalyst.Name}");
+					ImGui.Text($"Catalyst: {node.InsertedCatalyst.Name}");
 					break;
 				case ChordComponent chord:
 					if (chord.HasChildren)
 					{
-						ImGui.Text($" - Derived Radius: {chord.GetRequiredRadius():F2}");
+						ImGui.Text($"Derived Length: {chord.GetRequiredRadius():F2}");
 					}
 					else
 					{
@@ -241,7 +312,7 @@ namespace Merlin
 						}
 					}
 
-					ImGui.Text($" - Chord Start: {chord.Start}, End: {chord.End}");
+					ImGui.Text($"End: {chord.End:F2}");
 					break;
 				case ShapeComponent shape:
 					ImGui.SliderFloat("Radius", ref shape.Radius, 0.05f, 10.0f);
@@ -249,7 +320,15 @@ namespace Merlin
 					break;
 			}
 
-			foreach (var child in component.GetChildren())
+			// Add child component buttons for parent-capable components
+			if (component is RingComponent or ChordComponent)
+			{
+				ImGui.Separator();
+				DrawAddComponentRow(component, isRoot: false);
+			}
+
+			// Snapshot children to avoid collection modification when removing
+			foreach (var child in component.GetChildren().ToList())
 			{
 				DrawComponentControls(child, depth + 1, ref count);
 			}

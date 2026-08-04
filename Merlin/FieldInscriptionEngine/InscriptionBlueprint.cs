@@ -42,6 +42,9 @@ namespace Merlin.FieldInscriptionEngine
 		public IEnumerable<InscriptionComponent> GetRootComponents()
 			=> _rootComponents;
 
+		public void RemoveComponent(InscriptionComponent component)
+			=> _rootComponents.Remove(component);
+
 		// Compiles the geometric diagram into a live physical spell
 		public SpellManifestation Compile(Vector2 worldPosition)
 		{

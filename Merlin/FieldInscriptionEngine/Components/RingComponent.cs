@@ -49,11 +49,11 @@ namespace Merlin.FieldInscriptionEngine.Components
 				// Inner rings act as capacitors, increasing duration
 				spell.Duration += 1.5f;
 			}
-			spell.Slippage += EfficiencyDelta;
+			//spell.Slippage += EfficiencyDelta;
 
-			foreach (var child in Children)
+			for (var i = 0; i < Children.Count; i++)
 			{
-				child.ApplyModifier(spell, ringTransform);
+				Children[i].ApplyModifier(spell, CreateChildSlotTransform(i) * ringTransform);
 			}
 		}
 
@@ -69,9 +69,9 @@ namespace Merlin.FieldInscriptionEngine.Components
 			// Signature: DrawCircle(center, radius, sides, color, thickness)
 			spriteBatch.DrawCircle(ringOrigin, renderedRadius, 64, ringColor, thickness);
 
-			foreach (var child in Children)
+			for (var i = 0; i < Children.Count; i++)
 			{
-				child.Render(spriteBatch, ringTransform, pixelScale);
+				Children[i].Render(spriteBatch, CreateChildSlotTransform(i) * ringTransform, pixelScale);
 			}
 		}
 
@@ -93,7 +93,7 @@ namespace Merlin.FieldInscriptionEngine.Components
 
 		private void RefreshEfficiencyDelta()
 		{
-			EfficiencyDelta = IsOuterBoundary ? (EffectiveRadius * 0.05f) + _qualityOffset : 0.02f;
+			//EfficiencyDelta = IsOuterBoundary ? (EffectiveRadius * 0.05f) + _qualityOffset : 0.02f;
 		}
 	}
 }

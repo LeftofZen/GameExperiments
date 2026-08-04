@@ -11,7 +11,6 @@ namespace Merlin.FieldInscriptionEngine
 		public float AreaOfEffect { get; set; } = 1.0f;
 		public float Duration { get; set; } = 0.0f; // 0 = Instantaneous dump
 		public float RawPotential { get; set; } = 0.0f;
-		public float Slippage { get; set; } = 0.0f; // % of energy lost to bleed
 
 		public List<AxiomaticField> ActiveFields { get; set; } = [];
 		public List<Vector2> DirectionalVectors { get; set; } = [];
@@ -26,9 +25,6 @@ namespace Merlin.FieldInscriptionEngine
 		{
 			OriginWorldPosition = origin;
 			_timeRemaining = Duration;
-
-			// Enforce minimum base slippage rules (e.g. baseline 5% loss)
-			Slippage = MathHelper.Clamp(Slippage, 0.05f, 1.0f);
 		}
 
 		public void Update(GameTime gameTime)
@@ -36,18 +32,6 @@ namespace Merlin.FieldInscriptionEngine
 			if (Duration > 0)
 			{
 				_timeRemaining -= (float)gameTime.ElapsedGameTime.TotalSeconds;
-			}
-
-			// Handle active field logic here (e.g., applying forces, particle systems)
-			HandleFieldBleedEffects();
-		}
-
-		private void HandleFieldBleedEffects()
-		{
-			if (Slippage > 0.15f)
-			{
-				// High slippage triggers environmental anomalies locally!
-				// Trigger localized heat, static sparks, or gravitational drift
 			}
 		}
 

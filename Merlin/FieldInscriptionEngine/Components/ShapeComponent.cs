@@ -20,7 +20,6 @@ namespace Merlin.FieldInscriptionEngine.Components
 			Radius = radius;
 			Sides = sides;
 			Rotation = rotation;
-			EfficiencyDelta = 0.01f;
 			MinimumRadius = radius;
 		}
 
@@ -28,7 +27,9 @@ namespace Merlin.FieldInscriptionEngine.Components
 			=> Radius;
 
 		public override void ApplyModifier(SpellManifestation spell, Matrix parentTransform)
-			=> spell.Slippage += EfficiencyDelta;
+		{
+			
+		}
 
 		public override void Render(SpriteBatch spriteBatch, Matrix parentTransform, float pixelScale)
 		{
